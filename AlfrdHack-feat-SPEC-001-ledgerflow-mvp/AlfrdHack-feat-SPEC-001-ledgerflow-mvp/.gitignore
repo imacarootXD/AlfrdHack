@@ -1,0 +1,11 @@
+.idea/
+*.docx
+.env
+__pycache__/
+.pytest_cache/
+node_modules/
+.vercel/
+.claude/worktrees/
+agent/decisions.json
+agent/review_history.jsonl
+agent/.memory/

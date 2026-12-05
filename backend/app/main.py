@@ -7,11 +7,14 @@ from pathlib import Path
 import pandas as pd
 from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 
-from app.engine import read_uploaded_file, reconcile_larkhall
+from .engine import read_uploaded_file, reconcile_larkhall
+from .ledgerflow.api import app as ledgerflow_app
 
 
 app = FastAPI(title="Larkhall Reconciliation API", version="0.1.0")
+REVIEW_UI = Path(__file__).with_name("ledgerflow_web")
 PACK_ROOT = Path(
     os.environ.get(
         "ALFRD_PACK_ROOT",
@@ -74,3 +77,7 @@ def reconcile(
         raise HTTPException(status_code=404, detail=str(exc)) from exc
     except (KeyError, OSError, UnicodeDecodeError, pd.errors.ParserError) as exc:
         raise HTTPException(status_code=422, detail=f"Could not read the Larkhall source files: {exc}") from exc
+
+
+app.mount("/ledgerflow", ledgerflow_app, name="ledgerflow")
+app.mount("/review", StaticFiles(directory=REVIEW_UI, html=True), name="ledgerflow-review")

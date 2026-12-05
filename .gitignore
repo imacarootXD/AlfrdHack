@@ -1,3 +1,6 @@
 __pycache__/
 *.py[cod]
 .venv/
+backend/app/ledgerflow/.cache/
+backend/app/ledgerflow/decisions.json
+backend/app/ledgerflow/review_history.jsonl
