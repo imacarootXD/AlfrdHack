@@ -16,10 +16,12 @@ This file governs how people and AI assistants work in this repository. Where it
 | --- | --- | --- |
 | Close engine (readers, rules, reply matching) | `agent/readers.py`, `agent/close.py`, `agent/replies.py` | Implemented |
 | Flask reference UI (fallback demo) | `agent/app.py` | Implemented |
-| FastAPI JSON API | `agent/api.py` | In progress (not in this branch when this file was written) |
-| LangGraph review pipeline, three-layer memory, LLM cache, optional LangSmith tracing | `agent/graph/` | In progress (not in this branch when this file was written) |
-| Static frontend | `web/` | In progress (not in this branch when this file was written) |
-| Automated tests | `tests/` | In progress (not in this branch when this file was written) |
+| FastAPI JSON API, dashboard read models, voice briefing | `agent/api.py`, `agent/dashboard.py`, `agent/voice.py` | Implemented |
+| LangGraph review pipeline, three-layer memory, LLM cache, optional LangSmith tracing | `agent/graph/` | Implemented; the model path was exercised once with Gemini, tracing was enabled but traces were not inspected |
+| Side quests | `agent/sidequests/` | Implemented |
+| Person 2's reconciliation and upload service | `backend/`, served via `agent/reconcile.py` | Implemented |
+| Static frontend | `web/` | Implemented |
+| Automated tests | `tests/` (92), `backend/tests/` (10) | Implemented; coverage not measured |
 | Deployment: frontend on Vercel, API on Railway via Dockerfile | n/a | Planned; no deployment is recorded in the repository |
 
 Key documents: `PLAN.md` (team plan and API contract), `agent/README.md` (what was built and its limits), `agent/LARKHALL_DATA_AND_LOGIC.md` (data map, logic, verified figures), `docs/specs/SPEC-001-larkhall-close-mvp.md`, `docs/adr/`, `docs/THREAT_MODEL.md`, `docs/TEST_STRATEGY.md`, `docs/LEARNINGS.md`.
@@ -115,15 +117,17 @@ LLM-specific:
 
 ## 9. Commands
 
-Run from the repository root unless stated. "Planned" means the target file was not in this branch when this file was written; update the row when it lands.
+Run from the repository root unless stated.
 
 | Purpose | Command | Status |
 | --- | --- | --- |
-| Install | `pip install -r requirements.txt` | Planned (`requirements.txt` not in branch). Works today: `pip install flask pdfplumber` |
-| Test | `python -m pytest tests -q` | Planned (`tests/` not in branch) |
+| Install | `pip install -r requirements-dev.txt` | Available |
+| Test | `python -m pytest tests -q` | Available |
+| Test Person 2's service | `python -m unittest backend.tests.test_engine backend.tests.test_ledgerflow_integration` | Available |
 | Lint | `python -m ruff check agent` | Available if ruff is installed; currently reports style warnings |
-| Run API | `python agent/api.py` | Planned (`agent/api.py` not in branch) |
+| Run API | `python agent/api.py` | Available |
+| Run review desk | `python -m http.server 5173 --directory web` then open http://127.0.0.1:5173 | Available |
 | Run reference UI | `python agent/app.py` then open http://127.0.0.1:5057 | Available |
-| Run agent pipeline | `cd agent && python -m graph q3w` | Planned (`agent/graph/` not in branch) |
+| Run agent pipeline | `cd agent && python -m graph q3w` | Available |
 | Self-test on the command line | `python agent/close.py q2` | Available |
 | Close the quarter on the command line | `python agent/close.py q3` | Available |
