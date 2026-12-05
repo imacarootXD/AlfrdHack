@@ -50,7 +50,7 @@ All four are computed from the files with no model, and every row cites its file
 
 ## Voice (ElevenLabs side challenge)
 
-"The Morning Close" on the dashboard reads Fiona a one-minute briefing built from the live run: the return position, the top open questions and who each is waiting on. Each line links to its question. With `ELEVENLABS_API_KEY` set, the API fetches the audio from ElevenLabs and caches it; without it the browser's built-in speech is used and the player says so. See `docs/VOICE.md`. No live ElevenLabs call was made while building it.
+"The Morning Close" on the dashboard reads Fiona a one-minute briefing built from the live run: the return position, the top open questions and who each is waiting on. Each line links to its question. With `ELEVENLABS_API_KEY` set, the API fetches the audio from ElevenLabs and caches it; without it the browser's built-in speech is used and the player says so. See `docs/VOICE.md`. Checked once against the live ElevenLabs service: the briefing came back as audio (about 83 seconds) and played in Chrome.
 
 Charts use Apache ECharts 6.1.0, vendored in `web/vendor/` (Apache-2.0).
 
