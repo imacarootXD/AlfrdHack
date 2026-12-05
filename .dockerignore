@@ -1,0 +1,10 @@
+.git
+.idea
+.ruff_cache
+.pytest_cache
+.vercel
+.env
+**/__pycache__
+node_modules
+web/node_modules
+*.docx
