@@ -62,3 +62,7 @@ All four are computed from the files with no model, and every row cites its file
 - **Not measured:** test coverage, accessibility, browsers other than Chrome.
 
 Data: Keane & Keith synthetic data, Alfrd (CC BY 4.0).
+
+## Stripe-to-bank reconciliation service (Person 2)
+
+`backend/` holds a separate first-version reconciliation service with its own dashboard and tests. It is not wired into the review desk. See `backend/README.md` (install with `pip install -r backend/requirements.txt`).
