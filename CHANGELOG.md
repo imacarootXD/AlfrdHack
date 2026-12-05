@@ -4,6 +4,15 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 ## [Unreleased]
 
+### Changed
+- Repository tidy-up: removed a duplicated snapshot of the feature branch and a second copy of the data pack; Person 2's service now reads the pack at the repository root.
+- Test-only packages moved to `requirements-dev.txt`.
+- README: links block with the Lovable prototype, folder map; `agent/README.md` reduced to a folder map; status tables in `CLAUDE.md` brought up to date.
+
+### Added
+- ECharts dashboards, ink theme and motion in `web/`; The Morning Close voice briefing (`agent/voice.py`); `/api/reconcile` serving Person 2's engine.
+
+
 ### Added
 - FastAPI JSON API (`agent/api.py`), dashboard read models (`agent/dashboard.py`), LangGraph review pipeline (`agent/graph/`), static review desk (`web/`), four side quests (`agent/sidequests/`), Lovable client code (`integrations/lovable/`), 80 tests.
 

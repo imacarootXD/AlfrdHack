@@ -618,7 +618,6 @@ class Close:
     def inbox_checks(self) -> None:
         import email
         from email import policy
-        known_domains: dict[str, set] = defaultdict(set)
         messages = []
         for path in self.files("email", "*.eml"):
             with path.open("rb") as handle:

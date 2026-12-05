@@ -18,7 +18,7 @@ REVIEW_UI = Path(__file__).with_name("ledgerflow_web")
 PACK_ROOT = Path(
     os.environ.get(
         "ALFRD_PACK_ROOT",
-        Path(__file__).resolve().parents[1] / "alfrd-keane-keith-pack-main",
+        Path(__file__).resolve().parents[2],  # the data pack at the repository root
     )
 )
 CLIENTS = {"larkhall"}

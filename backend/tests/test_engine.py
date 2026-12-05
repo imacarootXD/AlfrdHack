@@ -13,7 +13,7 @@ from backend.app.engine import read_financial_file, read_uploaded_file, reconcil
 def _pack_root() -> Path:
     return Path(os.environ.get(
         "ALFRD_PACK_ROOT",
-        Path(__file__).resolve().parents[1] / "alfrd-keane-keith-pack-main",
+        Path(__file__).resolve().parents[2],  # the data pack at the repository root
     ))
 
 

@@ -24,7 +24,7 @@ import pdfplumber
 ROOT = Path(
     os.environ.get(
         "ALFRD_PACK_ROOT",
-        Path(__file__).resolve().parents[2] / "alfrd-keane-keith-pack-main",
+        Path(__file__).resolve().parents[3],  # the data pack at the repository root
     )
 ).resolve()
 CACHE_DIR = Path(__file__).resolve().parent / ".cache"

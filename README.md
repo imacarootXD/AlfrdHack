@@ -6,6 +6,12 @@ What it does: closes Larkhall's September to November 2026 VAT quarter from the 
 Already existed before 10:00: the Keane & Keith data pack and its starter (now described in `PACK_README.md`). Everything in `agent/`, `web/`, `tests/`, `integrations/` and `docs/` was written today, with AI coding tools.
 Showcase: yes
 
+## Links
+
+- **Lovable prototype (product design, sample data):** https://lovable.dev/preview/0ZXK6YyWWw6eA6cuKlzxg85zkfOqz5xb
+- **Working review desk (live data):** `web/`, run locally as below
+- **Video script and plan:** `PLAN.md`
+
 User: Fiona Keane, the accountant who signs the return. Buyer: the practice. The task comes up every quarter for every VAT client.
 
 ## Run it
@@ -14,12 +20,24 @@ User: Fiona Keane, the accountant who signs the return. Buyer: the practice. The
 pip install -r requirements.txt
 python agent/api.py                                  # JSON API on http://127.0.0.1:8000
 python -m http.server 5173 --directory web           # review desk on http://127.0.0.1:5173
-python -m pytest tests -q                            # 92 tests
+python -m pytest tests -q                            # 92 tests (pip install -r requirements-dev.txt)
 python agent/close.py q2                             # self-test against the filed Jun to Aug return
 cd agent && python -m graph q3w                      # the LangGraph review pipeline on the command line
 ```
 
 The first run reads about 250 PDFs and takes roughly a minute; text extraction is then cached in `agent/.cache/`.
+
+## Where things are
+
+| Folder | What |
+| --- | --- |
+| `agent/` | Close engine, JSON API, LangGraph pipeline, side quests, voice briefing |
+| `web/` | Review desk (static, no build step; ECharts vendored) |
+| `tests/` | 92 tests for `agent/` |
+| `backend/` | Person 2's Stripe-to-bank reconciliation and upload service, also served from the main API under `/api/reconcile` |
+| `integrations/lovable/` | Client code and a paste-ready prompt to connect the Lovable prototype |
+| `docs/` | Spec, plan, ADRs, threat model, test strategy, learnings |
+| `clients/`, `this-week/`, `worked-examples/`, `firm/`, `reference/`, `schema/`, `starter/` | The synthetic data pack, read-only |
 
 ## What is real
 
@@ -61,7 +79,7 @@ Charts use Apache ECharts 6.1.0, vendored in `web/vendor/` (Apache-2.0).
 - **Receipt photos are not read.** The 21 `.jpg` receipts need a vision model. Card payments without a readable receipt sit in one flag and their VAT is left out of Box 4.
 - **Box 7 is understated** on the self-test by market pitch fees (£585.00) and bank wire fees (£21.00) that the engine does not book, a printer bought on a personal card (£208.33) and the photo receipts (£2,131.50).
 - **Cash for Saturday 28 November is not in the files,** so the September to November return is provisional; a flag says so.
-- **Lovable frontend:** a teammate's Lovable app shows sample data. `integrations/lovable/` and `docs/LOVABLE_INTEGRATION.md` provide the client code and endpoints to connect it; it was not connected. The demo uses `web/`.
+- **Lovable prototype:** https://lovable.dev/preview/0ZXK6YyWWw6eA6cuKlzxg85zkfOqz5xb shows the intended product design on sample data. It was not connected to the API during the event; `integrations/lovable/` and `docs/LOVABLE_INTEGRATION.md` hold the client code and prompt to connect it. The working demo is `web/`.
 - **No authentication.** Demo only, on synthetic data. Write endpoints are open.
 - **Nothing is sent.** Messages to clients are drafts on screen.
 - **One client's VAT rules.** The readers tolerate layout changes, but the rules (beans 0%, hot drinks 20%) are Larkhall's.
@@ -71,4 +89,4 @@ Data: Keane & Keith synthetic data, Alfrd (CC BY 4.0).
 
 ## Stripe-to-bank reconciliation service (Person 2)
 
-`backend/` holds Person 2's reconciliation and upload engine with its own dashboard and tests. The main API serves it under `/api/reconcile` (monthly Stripe-to-bank reconciliation, and upload of a CSV or Excel file parsed in memory). `backend/app/ledgerflow*` is an earlier copy of `agent/` and `web/`; the current code is in `agent/` and `web/`. See `backend/README.md` (install with `pip install -r backend/requirements.txt`).
+`backend/` holds Person 2's reconciliation and upload engine with its own dashboard and 10 tests (`python -m unittest backend.tests.test_engine backend.tests.test_ledgerflow_integration`). It reads the data pack at the repository root. The main API serves the engine under `/api/reconcile`. `backend/app/ledgerflow*` is an earlier copy of `agent/` and `web/` that his service mounts; the current code is in `agent/` and `web/`.
