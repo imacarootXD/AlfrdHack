@@ -1,6 +1,38 @@
 // Side quests: one screen for every trust scenario the API exposes under /api/sidequests.
 // Each quest answers in the same shape, so nothing here is specific to one scenario.
-import { h, api, apiOptional, link, sourceChips } from './lib.js';
+import { h, api, apiOptional, link, sourceChips, sourceHref, toNumber, money } from './lib.js';
+import { chartFigure, dealOption } from './charts.js';
+
+const MONTH_ROW = /^paid out (-?£[\d,]+\.\d{2}), received (-?£[\d,]+\.\d{2}), cumulative (-?£[\d,]+\.\d{2})$/;
+
+/** Month rows of a "month-by-month" section, only when every one of them parses cleanly; otherwise null (no chart). */
+function cashMonths(quest) {
+  const section = (quest.sections || []).find((s) => /^month-by-month/i.test(s.heading || ''));
+  if (!section) return null;
+  const months = [];
+  for (const row of section.rows || []) {
+    const hit = MONTH_ROW.exec(String(row.value || ''));
+    if (!hit) continue;
+    const [paidOut, received, cumulative] = hit.slice(1).map(toNumber);
+    if ([paidOut, received, cumulative].some((n) => n === null)) return null;
+    months.push({ label: row.label, paidOut, received, cumulative, sources: row.sources });
+  }
+  const looksMonthly = (section.rows || []).filter((r) => /^paid out /.test(String(r.value || ''))).length;
+  return months.length >= 2 && months.length === looksMonthly ? months : null;
+}
+
+function cashFigure(months) {
+  return chartFigure({
+    title: 'Cash from the deal, month by month',
+    hint: 'bars are cash in and out, the line is the running total; the table below has the same rows',
+    label: `Cumulative cash from the deal: ${months.map((m) => `${m.label} ${money(m.cumulative)}`).join('; ')}.`,
+    build: (t) => dealOption(t, months),
+    onClick: (p) => {
+      const href = sourceHref(months[p.dataIndex]?.sources?.[0]);
+      if (href && !window.open(href, 'source')) location.hash = href;
+    },
+  });
+}
 
 function questRow(row) {
   const chips = sourceChips(row.sources, 6);
@@ -25,6 +57,7 @@ function questBody(quest) {
     h('article', { class: 'flag high' },
       h('header', null, h('span', { class: 'sev' }, 'On hold'), h('h3', null, quest.verdict || ''), h('span', { class: 'ask' }, 'a person decides')),
       h('dl', null, h('dt', null, 'Until decided'), h('dd', null, quest.held || 'Nothing is acted on.'))),
+    cashMonths(quest) ? cashFigure(cashMonths(quest)) : null,
     (quest.sections || []).map(questSection),
     questions.length ? h('section', { class: 'quest-section' }, h('h3', null, 'Questions for a person'),
       h('ul', { class: 'plain' }, questions.map((q) => h('li', null, h('strong', null, `${q.ask}: `), h('span', { class: 'question' }, q.question))))) : null,

@@ -1,7 +1,9 @@
 // LedgerFlow close desk: hash router and page shell. Views live in js/.
 import {
-  h, api, apiOptional, apiBase, setApiBase, ApiError, normaliseRuns, rememberedRun, rememberRun, link,
+  h, api, apiOptional, apiBase, setApiBase, ApiError, normaliseRuns, rememberedRun, rememberRun, link, leave,
 } from './js/lib.js';
+import { mountCharts, rethemeCharts } from './js/charts.js';
+import { reveal, readingProgress, themeToggle } from './js/motion.js';
 import { dashboard, boxView, transactions, sourceView } from './js/views.js';
 import { queueView } from './js/queue.js';
 import { reportView, agentView } from './js/report.js';
@@ -107,10 +109,15 @@ async function render() {
     if (token !== renderToken) return;
 
     document.title = `${page.title || 'Larkhall close'} · ${SITE_TITLE}`;
+    leave();
     view.replaceChildren();
     if (page.crumbs) view.append(h('nav', { class: 'crumbs', 'aria-label': 'Location' }, page.crumbs));
     for (const node of [page.node].flat(Infinity)) if (node) view.append(node);
     page.after?.(view);
+    page.mount?.(view, ctx);
+    mountCharts(view);
+    reveal(view);
+    updateProgress();
     if (!firstRender) {
       if (!page.after) window.scrollTo(0, 0);
       view.focus({ preventScroll: true });
@@ -118,6 +125,7 @@ async function render() {
   } catch (error) {
     if (token !== renderToken) return;
     document.title = `Problem · ${SITE_TITLE}`;
+    leave();
     view.replaceChildren(errorState(error));
   } finally {
     if (token === renderToken) {
@@ -157,6 +165,8 @@ async function revealAgentLink() {
   } catch { /* API unreachable: the main view already says so */ }
 }
 
+const updateProgress = readingProgress();
+themeToggle(document.getElementById('theme-toggle'), rethemeCharts);
 window.addEventListener('hashchange', render);
 drawApiLine();
 render();

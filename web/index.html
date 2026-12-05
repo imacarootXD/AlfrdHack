@@ -6,6 +6,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src http: https:; img-src 'self' data: http: https:; frame-src http: https:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <title>Larkhall close · Keane &amp; Keith</title>
 <link rel="stylesheet" href="styles.css">
+<script src="js/theme-boot.js"></script>
 </head>
 <body>
 <a class="skip" href="#view">Skip to content</a>
@@ -19,6 +20,7 @@
     <a href="#/sidequests" data-route="sidequests">Side quests</a>
     <a href="#/agent" data-route="agent" hidden>AI agent</a>
   </nav>
+  <button type="button" class="quiet theme-toggle" id="theme-toggle" aria-pressed="false">Ink theme</button>
 </header>
 <main id="view" tabindex="-1"><p class="state quiet">Loading the desk…</p></main>
 <div id="live" class="sr-only" role="status" aria-live="polite"></div>
@@ -28,6 +30,7 @@
 </footer>
 <noscript><p class="state">This desk needs JavaScript to read from the LedgerFlow API.</p></noscript>
 <script src="config.js"></script>
+<script src="vendor/echarts.min.js" defer></script>
 <script type="module" src="app.js"></script>
 </body>
 </html>

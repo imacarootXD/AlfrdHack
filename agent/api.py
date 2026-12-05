@@ -394,6 +394,12 @@ try:
 except Exception as exc:  # noqa: BLE001 - the API must work with or without the side quests
     log.warning("side quests router not loaded: %s", exc)
 
+try:
+    from voice import router as voice_router  # optional: spoken briefing (ElevenLabs when a key is set)
+    app.include_router(voice_router)
+except Exception as exc:  # noqa: BLE001 - the API must work with or without the voice router
+    log.warning("voice router not loaded: %s", exc)
+
 
 if __name__ == "__main__":
     import uvicorn

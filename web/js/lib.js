@@ -225,8 +225,26 @@ export function sourceLabel(source) {
 export function sourceChip(raw, label) {
   const source = asSource(raw);
   if (!source) return null;
+  return h('a', { href: sourceHref(source), target: 'source', rel: 'noopener' }, label || sourceLabel(source));
+}
+
+/** The hash link the source viewer answers to; charts use the same link as the evidence chips. */
+export function sourceHref(raw) {
+  const source = asSource(raw);
+  if (!source) return null;
   const params = Object.fromEntries(SOURCE_KEYS.filter((k) => source[k] !== undefined && source[k] !== null).map((k) => [k, source[k]]));
-  return h('a', { href: link('source', params), target: 'source', rel: 'noopener' }, label || sourceLabel(source));
+  return link('source', params);
+}
+
+// ---------- page lifecycle ----------
+
+const leaveCallbacks = [];
+/** Register clean-up (chart disposal, key listeners) to run when the current page is replaced. */
+export function onLeave(fn) { leaveCallbacks.push(fn); }
+export function leave() {
+  for (const fn of leaveCallbacks.splice(0)) {
+    try { fn(); } catch { /* one failed clean-up must not block the next page */ }
+  }
 }
 
 export function sourceChips(sources, limit = 14) {

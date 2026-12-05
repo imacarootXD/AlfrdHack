@@ -1,7 +1,8 @@
 // Review queue: the questions the agent has not guessed, and Fiona's decisions on them.
 import {
-  h, api, postJson, CHOICE_WORDS, dateTime, link, sourceChip, sourceChips, isDecided, sortFlags, plural,
+  h, api, postJson, CHOICE_WORDS, dateTime, link, sourceChip, sourceChips, isDecided, sortFlags, plural, onLeave,
 } from './lib.js';
+import { reducedMotion } from './motion.js';
 
 const NOTE_MAX = 500;
 
@@ -19,6 +20,35 @@ export async function queueView(ctx) {
     h('option', { value: 'open' }, 'Open only'), h('option', { value: 'done' }, 'Decided only'));
   const tally = h('p', { class: 'tally', role: 'status' });
   const list = h('div', { class: 'queue' });
+  const askedSeverity = ctx.query.get('severity');
+  if (severities.includes(askedSeverity)) severitySelect.value = askedSeverity;
+  const meterBar = h('progress', { max: String(flags.length || 1), value: '0', 'aria-label': 'Questions decided' });
+  const meterText = h('span');
+  const keysHelp = h('span', { class: 'keys', hidden: true },
+    h('kbd', null, 'j'), h('kbd', null, 'k'), ' next and previous question · ', h('kbd', null, 'a'), ' approve · ',
+    h('kbd', null, 'r'), ' reject · ', h('kbd', null, '?'), ' hide this');
+  const keysHint = h('span', { class: 'keys' }, 'press ', h('kbd', null, '?'), ' for keys');
+  const meter = h('div', { class: 'meter', role: 'group', 'aria-label': 'Progress through the queue' }, meterText, meterBar, keysHint, keysHelp);
+
+  function moveFocus(step) {
+    const cards = [...list.querySelectorAll('.flag')];
+    if (!cards.length) return;
+    const at = cards.indexOf(document.activeElement?.closest?.('.flag'));
+    const next = cards[Math.max(0, Math.min(cards.length - 1, at === -1 ? 0 : at + step))];
+    next.focus({ preventScroll: true });
+    next.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', block: 'start' });
+  }
+
+  function onKey(e) {
+    if (e.ctrlKey || e.metaKey || e.altKey || e.target.closest?.('input, select, textarea')) return;
+    const card = document.activeElement?.closest?.('.flag');
+    if (e.key === 'j') moveFocus(1);
+    else if (e.key === 'k') moveFocus(-1);
+    else if (e.key === 'a') card?.querySelector('form.decide button[data-choice="approve"]')?.click();
+    else if (e.key === 'r') card?.querySelector('form.decide button[data-choice="reject"]')?.click();
+    else if (e.key === '?') { keysHelp.hidden = !keysHelp.hidden; keysHint.hidden = !keysHelp.hidden; } else return;
+    e.preventDefault();
+  }
 
   async function decide(flag, choice, note) {
     const updated = await postJson(`/api/run/${ctx.run}/flags/${encodeURIComponent(flag.id)}/decision`, { choice, note });
@@ -42,12 +72,18 @@ export async function queueView(ctx) {
     }
     const open = flags.filter((f) => !isDecided(f)).length;
     tally.replaceChildren(h('strong', null, String(open)), ` open · ${flags.length - open} decided · showing ${shown.length}`);
+    meterBar.value = flags.length - open;
+    meterText.replaceChildren(h('strong', null, String(flags.length - open)), ` of ${flags.length} decided`);
   }
   for (const control of [severitySelect, personSelect, stateSelect]) control.addEventListener('input', draw);
   draw();
 
   return {
     title: 'Review queue · Larkhall',
+    mount: () => {
+      document.addEventListener('keydown', onKey);
+      onLeave(() => document.removeEventListener('keydown', onKey));
+    },
     crumbs: [h('a', { href: link('', { run: ctx.run }) }, `Larkhall · ${ctx.runSpec?.label || ctx.run}`), h('span', null, 'Review queue')],
     node: [
       h('section', { class: 'lede' }, h('div', null,
@@ -57,6 +93,7 @@ export async function queueView(ctx) {
       h('form', { class: 'filters', onsubmit: (e) => e.preventDefault(), 'aria-label': 'Filter questions' },
         h('label', null, 'Severity', severitySelect), h('label', null, 'For', personSelect),
         h('label', null, 'State', stateSelect), tally),
+      meter,
       list,
     ],
   };
@@ -122,7 +159,7 @@ function decideForm(flag, onDecide) {
   const error = h('p', { class: 'err', role: 'alert' });
   const form = h('form', { class: 'decide', onsubmit: (e) => e.preventDefault() });
   const button = (choice, label, cls) => h('button', {
-    type: 'button', class: cls, onclick: (e) => guarded(form, error, () => onDecide(flag, choice, note.value.trim()))(e),
+    type: 'button', class: cls, 'data-choice': choice, onclick: (e) => guarded(form, error, () => onDecide(flag, choice, note.value.trim()))(e),
   }, label);
   form.append(h('label', null, 'Note ', note),
     button('approve', "Approve the agent's treatment"),

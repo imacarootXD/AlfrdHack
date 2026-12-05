@@ -14,7 +14,7 @@ User: Fiona Keane, the accountant who signs the return. Buyer: the practice. The
 pip install -r requirements.txt
 python agent/api.py                                  # JSON API on http://127.0.0.1:8000
 python -m http.server 5173 --directory web           # review desk on http://127.0.0.1:5173
-python -m pytest tests -q                            # 80 tests
+python -m pytest tests -q                            # 92 tests
 python agent/close.py q2                             # self-test against the filed Jun to Aug return
 cd agent && python -m graph q3w                      # the LangGraph review pipeline on the command line
 ```
@@ -47,6 +47,12 @@ All four are computed from the files with no model, and every row cites its file
 - **Lie detector:** Jordan's assistant says the £3,000 is client income; Jordan says it is his own savings. Both claims are quoted and tested against the bank feed and invoice list. The amount stays in suspense for Fiona.
 - **Deal or no deal:** a month-by-month cash model of the Steamline offer, with the peak funding need, the assumptions (roast loss is not in the pack) and what would change the answer.
 - **Never seen it before:** a bank file from Sam Hughes in a layout that client has never sent, read by a general layout-sniffing reader that checks its own running balance. The lines are staged, not posted.
+
+## Voice (ElevenLabs side challenge)
+
+"The Morning Close" on the dashboard reads Fiona a one-minute briefing built from the live run: the return position, the top open questions and who each is waiting on. Each line links to its question. With `ELEVENLABS_API_KEY` set, the API fetches the audio from ElevenLabs and caches it; without it the browser's built-in speech is used and the player says so. See `docs/VOICE.md`. No live ElevenLabs call was made while building it.
+
+Charts use Apache ECharts 6.1.0, vendored in `web/vendor/` (Apache-2.0).
 
 ## What is not done, mocked or limited
 
