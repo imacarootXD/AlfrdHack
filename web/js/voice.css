@@ -1,0 +1,129 @@
+/* The Morning Close player. Loaded by voice.js at mount time; uses the desk's custom properties. */
+
+.voice-slot { display: block; }
+
+.voice-player {
+  background: var(--sheet, #fff);
+  border: 1px solid var(--rule, #d8d2c6);
+  border-left: 4px solid var(--roast, #7a3b1d);
+  padding: 1rem 1.25rem 0.9rem;
+  color: var(--ink, #1c1a17);
+}
+
+.voice-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.voice-title {
+  font-family: var(--serif, Georgia, serif);
+  font-size: 1.35rem;
+  font-style: italic;
+  line-height: 1.15;
+  margin: 0;
+}
+
+.voice-provider,
+.voice-meta {
+  font-family: var(--mono, monospace);
+  font-size: 0.72rem;
+  letter-spacing: 0.02em;
+  color: var(--ink-soft, #6b655c);
+  margin: 0.3rem 0 0;
+}
+
+.voice-meta { margin-top: 0.75rem; }
+
+.voice-play {
+  flex: none;
+  min-width: 5.5rem;
+  padding: 0.5rem 1rem;
+  font-family: var(--sans, system-ui, sans-serif);
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--paper, #faf7f1);
+  background: var(--roast, #7a3b1d);
+  border: 1px solid var(--roast, #7a3b1d);
+  border-radius: 999px;
+  cursor: pointer;
+  transition: transform 150ms ease, opacity 150ms ease;
+}
+
+.voice-play:hover:not(:disabled) { transform: translateY(-1px); }
+.voice-play:active:not(:disabled) { transform: translateY(0); opacity: 0.85; }
+.voice-play:focus-visible { outline: 2px solid var(--ink, #1c1a17); outline-offset: 2px; }
+.voice-play:disabled { opacity: 0.45; cursor: not-allowed; }
+
+.voice-player--playing .voice-play {
+  color: var(--roast, #7a3b1d);
+  background: var(--roast-wash, #f3e6dc);
+}
+
+.voice-error {
+  margin: 0.75rem 0 0;
+  padding: 0.5rem 0.75rem;
+  font-family: var(--sans, system-ui, sans-serif);
+  font-size: 0.85rem;
+  border: 1px solid var(--roast, #7a3b1d);
+  background: var(--roast-wash, #f3e6dc);
+}
+
+.voice-transcript {
+  list-style: none;
+  margin: 0.85rem 0 0;
+  padding: 0;
+  border-top: 1px solid var(--rule, #d8d2c6);
+}
+
+.voice-seg {
+  position: relative;
+  padding: 0.5rem 0.6rem 0.5rem 0.9rem;
+  font-family: var(--serif, Georgia, serif);
+  font-size: 0.98rem;
+  line-height: 1.45;
+  color: var(--ink-soft, #6b655c);
+  border-bottom: 1px solid var(--rule, #d8d2c6);
+  transition: opacity 300ms ease;
+}
+
+.voice-seg::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.5rem;
+  bottom: 0.5rem;
+  width: 3px;
+  background: var(--roast, #7a3b1d);
+  transform: scaleY(0);
+  transform-origin: top;
+  transition: transform 300ms ease;
+}
+
+.voice-seg--on {
+  color: var(--ink, #1c1a17);
+  background: var(--roast-wash, #f3e6dc);
+}
+
+.voice-seg--on::before { transform: scaleY(1); }
+
+.voice-player--playing .voice-seg:not(.voice-seg--on) { opacity: 0.6; }
+
+.voice-seg-link {
+  font-family: var(--sans, system-ui, sans-serif);
+  font-size: 0.78rem;
+  color: var(--roast, #7a3b1d);
+  white-space: nowrap;
+}
+
+.voice-seg-link:hover { text-decoration-thickness: 2px; }
+.voice-seg-link:focus-visible { outline: 2px solid var(--roast, #7a3b1d); outline-offset: 2px; }
+
+@media (max-width: 480px) {
+  .voice-head { flex-direction: column; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .voice-play, .voice-seg, .voice-seg::before { transition: none; }
+}

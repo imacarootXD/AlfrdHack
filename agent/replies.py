@@ -73,7 +73,7 @@ def attach_replies(run) -> None:
 
 def draft_message(run, decisions: dict) -> str:
     """One message to the client covering every open question that is theirs to answer."""
-    questions = [f for f in run.flags if f["ask"] == "Maya" and f["id"] not in decisions and not f.get("replies")]
+    questions = [f for f in run.flags if f["ask"] == "Maya" and f["id"] not in decisions]
     if not questions:
         return ""
     lines = [f"Hi Maya, it's Keane & Keith. {len(questions)} things and your VAT return for {run.label.split(' +')[0]} is done:"]
