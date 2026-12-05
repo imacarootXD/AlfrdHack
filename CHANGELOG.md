@@ -5,6 +5,15 @@ All notable changes to this project are recorded here. The format follows [Keep 
 ## [Unreleased]
 
 ### Added
+- FastAPI JSON API (`agent/api.py`), dashboard read models (`agent/dashboard.py`), LangGraph review pipeline (`agent/graph/`), static review desk (`web/`), four side quests (`agent/sidequests/`), Lovable client code (`integrations/lovable/`), 80 tests.
+
+### Fixed
+- Flag ids are scoped to the period, so a decision in one quarter cannot mark a flag in another.
+- The draft message to the client keeps a question until a person decides it.
+- The decisions file is written atomically.
+
+
+### Added
 
 - Close engine for Larkhall Coffee Roasters Ltd (`agent/readers.py`, `agent/close.py`): reads bank, Stripe and TillPoint CSVs, invoice, bill, receipt, remittance and card statement PDFs, Peppol e-invoices, emails, the WhatsApp export and voice-note transcripts, unedited. [SPEC-001 FR-1]
 - Draft VAT return for Sep to Nov 2026 with every entry traced to a source file and row, or PDF page and line. [FR-2]
