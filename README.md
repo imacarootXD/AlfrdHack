@@ -72,3 +72,6 @@ Data: Keane & Keith synthetic data, Alfrd (CC BY 4.0).
 ## Stripe-to-bank reconciliation service (Person 2)
 
 `backend/` holds Person 2's reconciliation and upload engine with its own dashboard and tests. The main API serves it under `/api/reconcile` (monthly Stripe-to-bank reconciliation, and upload of a CSV or Excel file parsed in memory). `backend/app/ledgerflow*` is an earlier copy of `agent/` and `web/`; the current code is in `agent/` and `web/`. See `backend/README.md` (install with `pip install -r backend/requirements.txt`).
+
+## Lovable link(UI)
+https://clearview-records-review.lovable.app
