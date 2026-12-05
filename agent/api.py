@@ -25,6 +25,32 @@ if str(AGENT_DIR) not in sys.path:
     sys.path.insert(0, str(AGENT_DIR))
 
 from fastapi import FastAPI, HTTPException, Query  # noqa: E402
+
+try:  # keys come from the environment; a git-ignored .env at the repository root is read if present
+    from dotenv import load_dotenv  # noqa: E402
+
+    load_dotenv(Path(__file__).resolve().parent.parent / ".env")
+except ImportError:
+    pass
+
+
+def _alias_keys() -> None:
+    """Accept the spellings used in the team's .env and map them to the names the code reads."""
+    env = {k.upper(): v for k, v in os.environ.items() if v}
+    for wanted, spellings in {"ELEVENLABS_API_KEY": ("ELEVAN_LABS_API", "ELEVEN_LABS_API_KEY", "ELEVENLABS_API"),
+                              "LANGSMITH_API_KEY": ("LANGSMITH_API_KEY",)}.items():
+        value = next((env[s] for s in spellings if s in env), None)
+        if value and not os.environ.get(wanted):
+            os.environ[wanted] = value
+    # Gemini through its OpenAI-compatible endpoint, when no OpenAI key is set.
+    if env.get("GEMINI_API_KEY") and not os.environ.get("OPENAI_API_KEY"):
+        os.environ["OPENAI_API_KEY"] = env["GEMINI_API_KEY"]
+        os.environ.setdefault("OPENAI_BASE_URL", "https://generativelanguage.googleapis.com/v1beta/openai/")
+        os.environ.setdefault("OPENAI_API_BASE", os.environ["OPENAI_BASE_URL"])
+        os.environ.setdefault("LEDGERFLOW_MODEL", "gemini-flash-latest")
+
+
+_alias_keys()
 from fastapi.middleware.cors import CORSMiddleware  # noqa: E402
 from fastapi.responses import FileResponse  # noqa: E402
 from pydantic import BaseModel, Field  # noqa: E402
@@ -399,6 +425,12 @@ try:
     app.include_router(voice_router)
 except Exception as exc:  # noqa: BLE001 - the API must work with or without the voice router
     log.warning("voice router not loaded: %s", exc)
+
+try:
+    from reconcile import router as reconcile_router  # optional: Person 2's reconciliation and upload engine
+    app.include_router(reconcile_router)
+except Exception as exc:  # noqa: BLE001 - the API must work with or without it
+    log.warning("reconcile router not loaded: %s", exc)
 
 
 if __name__ == "__main__":

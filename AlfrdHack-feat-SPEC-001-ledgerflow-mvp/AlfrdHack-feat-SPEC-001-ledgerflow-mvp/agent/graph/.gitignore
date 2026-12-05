@@ -1,0 +1,3 @@
+__pycache__/
+# Runtime data lives in agent/.memory and agent/.cache/llm; both write their own
+# self-ignoring .gitignore on first use, so nothing there is ever committed.

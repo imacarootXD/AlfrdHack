@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src http: https:; img-src 'self' data: http: https:; frame-src http: https:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<title>Larkhall close · Keane &amp; Keith</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip" href="#view">Skip to content</a>
+<header class="masthead">
+  <a class="firm" href="#/">Keane &amp; Keith <span>close desk</span></a>
+  <nav class="nav" aria-label="Main navigation" id="nav">
+    <a href="#/" data-route="">Return</a>
+    <a href="#/queue" data-route="queue">Review queue</a>
+    <a href="#/transactions" data-route="transactions">Bank</a>
+    <a href="#/report" data-route="report">Report</a>
+    <a href="#/sidequests" data-route="sidequests">Side quests</a>
+  </nav>
+</header>
+<main id="view" tabindex="-1"><p class="state quiet">Loading the desk…</p></main>
+<div id="live" class="sr-only" role="status" aria-live="polite"></div>
+<footer>
+  Synthetic data: Keane &amp; Keith synthetic data, Alfrd (CC BY 4.0). Every figure on this desk is computed by the API from the pack's raw files; nothing is typed in.
+  <div class="apiline" id="apiline"></div>
+</footer>
+<noscript><p class="state">This desk needs JavaScript to read from the LedgerFlow API.</p></noscript>
+<script src="config.js"></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>

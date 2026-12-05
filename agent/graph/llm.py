@@ -14,7 +14,7 @@ from . import cache
 from .tracing import traced
 
 DEFAULT_MODEL = "gpt-4o-mini"
-MAX_TOKENS = 300
+MAX_TOKENS = 2000  # thinking models spend output tokens on reasoning before the answer
 FLAG_FIELDS = ("kind", "severity", "title", "why", "rule", "ask", "question", "held")
 NUMBER = re.compile(r"\d[\d,]*(?:\.\d+)?")
 

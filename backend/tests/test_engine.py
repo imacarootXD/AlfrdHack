@@ -10,6 +10,13 @@ import pandas as pd
 from backend.app.engine import read_financial_file, read_uploaded_file, reconcile_larkhall
 
 
+def _pack_root() -> Path:
+    return Path(os.environ.get(
+        "ALFRD_PACK_ROOT",
+        Path(__file__).resolve().parents[1] / "alfrd-keane-keith-pack-main",
+    ))
+
+
 class IngestionTests(unittest.TestCase):
     def test_csv_bank_records_keep_source_row_and_signed_amount(self) -> None:
         content = (
@@ -46,10 +53,9 @@ class IngestionTests(unittest.TestCase):
 
 class ReconciliationTests(unittest.TestCase):
     def test_larkhall_september_payouts_match_bank_and_balance(self) -> None:
-        pack_root_value = os.environ.get("ALFRD_PACK_ROOT")
-        if not pack_root_value:
-            self.skipTest("Set ALFRD_PACK_ROOT to run the synthetic data pack integration test.")
-        pack_root = Path(pack_root_value)
+        pack_root = _pack_root()
+        if not pack_root.is_dir():
+            self.skipTest("Local data pack not found; set ALFRD_PACK_ROOT to enable the integration test.")
 
         result = reconcile_larkhall(pack_root, "2026-09")
 
@@ -65,11 +71,11 @@ class ReconciliationTests(unittest.TestCase):
         )
 
     def test_refunds_are_not_conflated_with_disputes(self) -> None:
-        pack_root_value = os.environ.get("ALFRD_PACK_ROOT")
-        if not pack_root_value:
-            self.skipTest("Set ALFRD_PACK_ROOT to run the synthetic data pack integration test.")
+        pack_root = _pack_root()
+        if not pack_root.is_dir():
+            self.skipTest("Local data pack not found; set ALFRD_PACK_ROOT to enable the integration test.")
 
-        result = reconcile_larkhall(Path(pack_root_value), "2026-10")
+        result = reconcile_larkhall(pack_root, "2026-10")
 
         self.assertEqual(result["totals"]["gross_sales"], 9214.0)
         self.assertEqual(result["totals"]["refunds"], 28.0)

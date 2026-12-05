@@ -56,7 +56,7 @@ Charts use Apache ECharts 6.1.0, vendored in `web/vendor/` (Apache-2.0).
 
 ## What is not done, mocked or limited
 
-- **No model was called in this build.** No API key was set, so the agent's explanations come from its rule-based fallback. The model path and LangSmith tracing are written but were never run against a live provider.
+- **Model use is optional.** With `GEMINI_API_KEY` or `OPENAI_API_KEY` in a git-ignored `.env`, the agent asks the model to explain a flag; output is schema-checked, any number not in the flag is rejected, and it falls back to the rule-based text. Without a key everything runs rule-based.
 - **Not deployed.** The Dockerfile, `railway.json` and `web/vercel.json` are written; nothing was built or deployed. It runs on localhost.
 - **Receipt photos are not read.** The 21 `.jpg` receipts need a vision model. Card payments without a readable receipt sit in one flag and their VAT is left out of Box 4.
 - **Box 7 is understated** on the self-test by market pitch fees (£585.00) and bank wire fees (£21.00) that the engine does not book, a printer bought on a personal card (£208.33) and the photo receipts (£2,131.50).
@@ -71,4 +71,4 @@ Data: Keane & Keith synthetic data, Alfrd (CC BY 4.0).
 
 ## Stripe-to-bank reconciliation service (Person 2)
 
-`backend/` holds a separate first-version reconciliation service with its own dashboard and tests. It is not wired into the review desk. See `backend/README.md` (install with `pip install -r backend/requirements.txt`).
+`backend/` holds Person 2's reconciliation and upload engine with its own dashboard and tests. The main API serves it under `/api/reconcile` (monthly Stripe-to-bank reconciliation, and upload of a CSV or Excel file parsed in memory). `backend/app/ledgerflow*` is an earlier copy of `agent/` and `web/`; the current code is in `agent/` and `web/`. See `backend/README.md` (install with `pip install -r backend/requirements.txt`).
