@@ -8,3 +8,12 @@
 node_modules
 web/node_modules
 *.docx
+**/.env
+.claude
+.github
+tests
+docs
+integrations
+agent/decisions.json
+agent/review_history.jsonl
+agent/.memory

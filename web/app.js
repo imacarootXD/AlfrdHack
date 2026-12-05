@@ -5,9 +5,10 @@ import {
 import { dashboard, boxView, transactions, sourceView } from './js/views.js';
 import { queueView } from './js/queue.js';
 import { reportView, agentView } from './js/report.js';
+import { sidequestsView } from './js/sidequests.js';
 
 const ROUTES = {
-  '': dashboard, queue: queueView, box: boxView, transactions, source: sourceView, report: reportView, agent: agentView,
+  '': dashboard, queue: queueView, box: boxView, transactions, source: sourceView, report: reportView, agent: agentView, sidequests: sidequestsView,
 };
 const DEFAULT_RUN = 'q3';
 const SITE_TITLE = 'Keane & Keith';

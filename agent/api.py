@@ -295,7 +295,9 @@ def decide(run: str, flag_id: str, body: DecisionIn) -> dict:
         else:
             decisions = {**current, flag_id: {"choice": body.choice, "note": note, "title": flag["title"],
                                               "by": body.by, "at": at}}
-        DECISIONS_FILE.write_text(json.dumps(decisions, indent=2), encoding="utf-8")
+        temporary = DECISIONS_FILE.with_suffix(".tmp")
+        temporary.write_text(json.dumps(decisions, indent=2), encoding="utf-8")
+        os.replace(temporary, DECISIONS_FILE)  # atomic: a reader never sees a half-written file
         audit = {"flag_id": flag_id, "title": flag["title"], "choice": body.choice, "note": note,
                  "by": body.by, "at": at, "run": run}
         with HISTORY_FILE.open("a", encoding="utf-8") as handle:
@@ -379,6 +381,18 @@ try:
     app.include_router(agent_router)
 except Exception as exc:  # noqa: BLE001 - the API must work with or without the agent router
     log.warning("agent router not loaded: %s", exc)
+
+try:
+    from dashboard import router as dashboard_router  # optional: read models for the hosted frontend
+    app.include_router(dashboard_router)
+except Exception as exc:  # noqa: BLE001 - the API must work with or without the dashboard router
+    log.warning("dashboard router not loaded: %s", exc)
+
+try:
+    from sidequests.router import router as sidequests_router  # optional: the pack's side-quest scenarios
+    app.include_router(sidequests_router)
+except Exception as exc:  # noqa: BLE001 - the API must work with or without the side quests
+    log.warning("side quests router not loaded: %s", exc)
 
 
 if __name__ == "__main__":

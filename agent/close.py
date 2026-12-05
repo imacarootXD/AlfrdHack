@@ -67,7 +67,7 @@ class Close:
 
     def flag(self, kind: str, key: str, severity: str, title: str, why: str, *, rule: str, ask: str,
              question: str, sources: list[dict], held: str = "") -> None:
-        flag_id = hashlib.sha1(f"{kind}|{key}".encode()).hexdigest()[:10]
+        flag_id = hashlib.sha1(f"{kind}|{key}|{self.start}|{self.end}".encode()).hexdigest()[:10]
         self.flags.append({"id": flag_id, "kind": kind, "severity": severity, "title": title, "why": why,
                            "rule": rule, "ask": ask, "question": question, "sources": sources, "held": held})
 
@@ -478,7 +478,7 @@ class Close:
                       rule="No VAT invoice, no claim: input tax is disallowed on missing documents until obtained. Checking a VAT return, item 12",
                       ask="Tom", question="Key the photo receipts, then chase Maya only for what is still missing.",
                       sources=[i["source"] for i in unsupported] + [{"file": rel(p)} for p in photos],
-                      held=f"Up to {gbp(q2(total / 6))} input VAT and {gbp(q2(total * 5 / 6))} of Box 7 not claimed")
+                      held=f"Input VAT of up to {gbp(q2(total / 6))} not claimed, and Box 7 understated by up to {gbp(total)}")
 
     # -------------------------------------------------------------------- bank
     def bank_review(self) -> None:
