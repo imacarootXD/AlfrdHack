@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Box {{ box[3] }} · Larkhall{% endblock %}
+{% block crumbs %}<a href="{{ url_for('desk', key=key) }}">Larkhall · {{ run.label }}</a> <span>Box {{ box[3] }}</span>{% endblock %}
+{% block main %}
+<section class="lede">
+  <div>
+    <p class="eyebrow">Box {{ box[3] }} · {{ name }}</p>
+    <h1>{{ total|money }}</h1>
+    <p class="standfirst">{% if final != total %}Reported as £{{ '{:,}'.format(final|int) }} (pence dropped). {% endif %}The sum of {{ groups|sum(attribute='count') }} lines, each opening to the file and row it came from.</p>
+  </div>
+</section>
+{% for g in groups %}
+<details class="group" {{ 'open' if g.count <= 40 }}>
+  <summary><span>{{ g.group }}</span><span class="count">{{ g.count }} lines</span><span class="v">{{ g.amount|money }}</span></summary>
+  <table>
+    <thead><tr><th>Date</th><th>What</th><th class="r">Amount</th><th>Source</th></tr></thead>
+    <tbody>{% for e in g.entries %}
+      <tr><td>{{ e.date.strftime('%d %b') }}</td><td>{{ e.label }}{% if e.note %}<br><small>{{ e.note }}</small>{% endif %}</td>
+      <td class="r">{{ e[box]|money }}</td>
+      <td class="evidence">{% for s in e.sources %}<a href="{{ s|src }}" target="source">{{ s|srclabel }}</a>{% endfor %}</td></tr>
+    {% endfor %}</tbody>
+  </table>
+</details>
+{% endfor %}
+{% endblock %}

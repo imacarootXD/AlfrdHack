@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}{{ view.file.split('/')[-1] }}{% endblock %}
+{% block crumbs %}<span>Source file</span>{% endblock %}
+{% block main %}
+<section class="lede"><div>
+  <p class="eyebrow">Untouched source file</p>
+  <h1 class="path">{{ view.file }}</h1>
+  <p class="standfirst"><a href="{{ url_for('raw', file=view.file) }}" target="_blank" rel="noopener">Open the original file</a>{% if view.needle %} · highlighting rows matching “{{ view.needle }}”{% endif %}</p>
+</div></section>
+{% if view.kind == 'csv' %}
+<div class="scroll"><table class="sheet">
+  <thead><tr><th>#</th>{% for h in view.header %}<th>{{ h }}</th>{% endfor %}</tr></thead>
+  <tbody>{% for r in view.rows %}<tr class="{{ 'hit' if r.hit }}" {% if r.hit %}data-hit{% endif %}><td>{{ r.n }}</td>{% for c in r.cells %}<td>{{ c }}</td>{% endfor %}</tr>{% endfor %}</tbody>
+</table></div>
+{% elif view.kind == 'pdf' %}
+<div class="split">
+  <ol class="lines">{% for l in view.lines %}<li class="{{ 'hit' if l.hit }}" {% if l.hit %}data-hit{% endif %}><span>p{{ l.page }} l{{ l.n }}</span>{{ l.text }}</li>{% endfor %}</ol>
+  <iframe title="Original PDF" src="{{ url_for('raw', file=view.file) }}"></iframe>
+</div>
+{% elif view.kind == 'eml' %}
+<dl class="mail">{% for k, v in view.headers.items() %}{% if v %}<dt>{{ k }}</dt><dd>{{ v }}</dd>{% endif %}{% endfor %}</dl>
+<pre class="body">{{ view.body }}</pre>
+{% elif view.kind == 'image' %}
+<img class="photo" src="{{ url_for('raw', file=view.file) }}" alt="Photo: {{ view.file.split('/')[-1] }}">
+{% elif view.kind == 'text' %}
+<ol class="lines wide">{% for l in view.lines %}<li class="{{ 'hit' if l.hit }}" {% if l.hit %}data-hit{% endif %}><span>{{ l.n }}</span>{{ l.text }}</li>{% endfor %}</ol>
+{% else %}
+<p>No inline viewer for this file type. Use the link above.</p>
+{% endif %}
+<script>document.querySelector('[data-hit]')?.scrollIntoView({block: 'center'});</script>
+{% endblock %}

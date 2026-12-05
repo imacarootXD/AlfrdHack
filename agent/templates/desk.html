@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block title %}Larkhall · {{ run.label }}{% endblock %}
+{% block crumbs %}<span>Larkhall Coffee Roasters Ltd</span>{% endblock %}
+{% block main %}
+<section class="lede" aria-labelledby="h-client">
+  <div>
+    <p class="eyebrow">VAT return {{ runs[key].period }} · GB901234511 · invoice basis</p>
+    <h1 id="h-client">Larkhall Coffee Roasters</h1>
+    <p class="standfirst">{{ run.label }}. {% if obligation.status == 'F' %}Filed {{ obligation.received }}.{% else %}Due to HMRC by <strong>{{ obligation.due }}</strong>.{% endif %}
+      <strong>{{ open_count }}</strong> of {{ flags|length }} questions still need a person.</p>
+  </div>
+  <nav class="runs" aria-label="Which files">
+    {% for k, spec in runs.items() %}
+    <a href="{{ url_for('desk', key=k) }}" class="{{ 'on' if k == key }}"><strong>{{ spec.label }}</strong><span>{{ spec.hint }}</span></a>
+    {% endfor %}
+    <form method="post" action="{{ url_for('rerun', key=key) }}"><button class="quiet">Re-read the folders</button></form>
+  </nav>
+</section>
+
+<section class="return" aria-labelledby="h-return">
+  <h2 id="h-return">The return <small>click a box to open the lines behind it</small></h2>
+  <div class="boxes">
+    {% for b in ['box1', 'box4'] %}
+    <a class="box" href="{{ url_for('box', key=key, box=b) }}"><span class="n">Box {{ b[3] }}</span><span class="l">{{ names[b] }}</span><span class="v">{{ boxes[b]|money }}</span></a>
+    {% endfor %}
+    <div class="box net"><span class="n">Box 5</span><span class="l">{{ boxes.box5_direction }}</span><span class="v">{{ boxes.box5|money }}</span></div>
+    {% for b in ['box6', 'box7'] %}
+    <a class="box" href="{{ url_for('box', key=key, box=b) }}"><span class="n">Box {{ b[3] }}</span><span class="l">{{ names[b] }}</span><span class="v">£{{ '{:,}'.format(boxes[b]|int) }}</span></a>
+    {% endfor %}
+  </div>
+  <p class="fine">Boxes 2, 8 and 9 are nil (no EU goods under the Northern Ireland protocol). Box 3 = Box 1. Boxes 6 and 7 are whole pounds with pence dropped.</p>
+  {% if check %}
+  <table class="check">
+    <caption>Self-test: this run against the return Tom filed with HMRC (firm/hmrc-api/vat-return-{{ runs[key].period }}-larkhall.json)</caption>
+    <thead><tr><th>Box</th><th>This agent</th><th>Filed</th><th></th></tr></thead>
+    <tbody>{% for row in check %}
+      <tr class="{{ 'ok' if row.same else 'off' }}"><td>{{ names[row.box] }}</td><td>{{ row.mine|money }}</td><td>£{{ '{:,.2f}'.format(row.filed) }}</td>
+      <td>{% if row.same %}matches to the penny{% else %}differs: see the questions below, the agent will not claim what it cannot read{% endif %}</td></tr>
+    {% endfor %}</tbody>
+  </table>
+  {% endif %}
+  <ul class="notes">{% for note in run.notes %}<li>{{ note }}</li>{% endfor %}</ul>
+</section>
+
+<section class="queue" aria-labelledby="h-queue">
+  <h2 id="h-queue">Questions for a person <small>the agent has not guessed any of these</small></h2>
+  {% for f in flags %}
+  {% set d = decisions.get(f.id) %}
+  <article class="flag {{ f.severity }} {{ 'done' if d }}" id="f-{{ f.id }}">
+    <header>
+      <span class="sev">{{ f.severity }}</span>
+      <h3>{{ f.title }}</h3>
+      <span class="ask">for {{ f.ask }}</span>
+    </header>
+    <p class="why">{{ f.why }}</p>
+    <dl>
+      <dt>Rule</dt><dd>{{ f.rule }}</dd>
+      {% if f.held %}<dt>Until decided</dt><dd>{{ f.held }}</dd>{% endif %}
+      <dt>Question</dt><dd class="question">{{ f.question }}</dd>
+      <dt>Evidence</dt><dd class="evidence">{% for s in f.sources[:14] %}<a href="{{ s|src }}" target="source">{{ s|srclabel }}</a>{% endfor %}{% if f.sources|length > 14 %}<span>and {{ f.sources|length - 14 }} more</span>{% endif %}</dd>
+    </dl>
+    {% for r in f.replies %}
+    <blockquote class="reply">
+      <p>“{{ r.text }}”</p>
+      <footer>{{ r.who }}, {{ r.channel }}, {{ r.when.strftime('%d %b %H:%M') }} · <a href="{{ r.source|src }}" target="source">{{ r.source|srclabel }}</a>{% if r.attachment_source %} · <a href="{{ r.attachment_source|src }}" target="source">photo {{ r.attachment }}</a>{% endif %}</footer>
+    </blockquote>
+    {% endfor %}
+    {% if d %}
+    <form method="post" action="{{ url_for('decide', key=key, flag_id=f.id) }}" class="decided">
+      <p><strong>{{ {'approve': 'Approved', 'reject': 'Rejected', 'ask': 'Sent back with a question'}[d.choice] }}</strong> by {{ d.by }}, {{ d.at.replace('T', ' ') }}{% if d.note %}: “{{ d.note }}”{% endif %}</p>
+      <button name="choice" value="reopen" class="quiet">Reopen</button>
+    </form>
+    {% else %}
+    <form method="post" action="{{ url_for('decide', key=key, flag_id=f.id) }}" class="decide">
+      <label>Note <input name="note" maxlength="500" placeholder="optional, saved with the decision"></label>
+      <button name="choice" value="approve">Approve the agent's treatment</button>
+      <button name="choice" value="reject" class="no">Reject</button>
+      <button name="choice" value="ask" class="quiet">Ask {{ f.ask }}</button>
+    </form>
+    {% endif %}
+  </article>
+  {% endfor %}
+</section>
+
+{% if message %}
+<section class="message" aria-labelledby="h-msg">
+  <h2 id="h-msg">One message to Maya <small>drafted from the open questions that are hers; not sent</small></h2>
+  <pre>{{ message }}</pre>
+</section>
+{% endif %}
+{% endblock %}
